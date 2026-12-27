@@ -601,6 +601,14 @@ def analyse_powershell(ctx, code, depth=0):
         stmts = parse_powershell(code)
     except ParseError as e:
         return "the PowerShell command could not be parsed ({})".format(e)
+    if not th.IS_WINDOWS:
+        # PowerShell accepts "\" as a path separator on every platform, but Python on
+        # Linux/macOS treats it as an ordinary filename character. Convert it so that
+        # "input\results.csv" is recognised as the protected input/results.csv.
+        # (PowerShell's escape character is the backtick, so "\" is never an escape.)
+        for st in stmts:
+            for w in st.words + [r.target for r in st.redirects]:
+                w.text = w.text.replace("\\", "/")
     for st in stmts:
         reason = analyse_ps_statement(ctx, st, depth)
         if reason:
