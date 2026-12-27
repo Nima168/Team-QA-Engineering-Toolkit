@@ -1,5 +1,7 @@
-# Runs the Team QA Engineering Toolkit test suite on every push and pull request.
-# The tests use only the Python standard library, so no dependencies are installed.
+# Runs on every push to main and every pull request:
+#   1. test     - the unittest suite on Windows, Linux and macOS
+#                 (standard library only, so no Python dependencies are installed)
+#   2. validate - Claude Code's plugin and marketplace validators, in strict mode
 name: CI
 
 on:
@@ -39,3 +41,29 @@ jobs:
       # "-s test" would run Python's own standard-library test suite instead.
       - name: Run the test suite
         run: python -m unittest discover -s tests -v
+
+  validate:
+    name: Plugin and marketplace validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Pinned to the Claude Code version the plugin was tested with.
+      # Validation only reads files, so no API key or login is needed.
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
+
+      # --strict treats warnings as errors.
+      - name: Validate the plugin
+        run: claude plugin validate --strict ./team-qa-plugin
+
+      - name: Validate the marketplace
+        run: claude plugin validate --strict .
