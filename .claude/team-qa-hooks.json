@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "protected_paths": [
+    "use-case-*/input/**",
+    "use-case-*/requirements/**"
+  ],
+  "output_paths": [
+    "use-case-*/output/**"
+  ],
+  "block_test_commands": true,
+  "test_command_exceptions": [
+    "python -m unittest discover -s tests"
+  ],
+  "allowed_scripts": [
+    "${CLAUDE_PLUGIN_ROOT}/skills/execution-report-analysis/scripts/compute_metrics.py"
+  ],
+  "report_checks": {
+    "required_elements": ["Source|Data source", "Method", "Limitations"],
+    "wording_warnings": ["root cause is", "caused by", "fully tested", "100% covered"]
+  }
+}

@@ -1,0 +1,62 @@
+# Team QA Engineering Toolkit
+
+# ---------------------------------------------------------------------------
+# Reports: publish only the Project Report.
+# Everything else in reports/ (including Archify diagram working files in
+# reports/.archify/) stays local.
+# ---------------------------------------------------------------------------
+reports/*
+!reports/team-qa-engineering-toolkit-project-report.html
+
+# ---------------------------------------------------------------------------
+# Temporary test and Python data
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+*.tmp
+*.bak
+*.log
+
+# Archify working folders, wherever they are created
+.archify/
+
+# ---------------------------------------------------------------------------
+# Claude Code: local settings and internal data
+# The shared hook configuration (.claude/team-qa-hooks.json) IS committed.
+# ---------------------------------------------------------------------------
+.claude/settings.local.json
+.claude/*.local.json
+CLAUDE.local.md
+.claude/plugins/
+.claude/projects/
+.claude/todos/
+.claude/shell-snapshots/
+.claude/statsig/
+.claude/.credentials.json
+
+# ---------------------------------------------------------------------------
+# Credentials and secrets
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+.credentials.json
+secrets.*
+
+# ---------------------------------------------------------------------------
+# Editor and operating-system files
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

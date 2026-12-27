@@ -1,0 +1,8 @@
+Test ID;Result;Req;Time (s);Message;Env;Run Date
+AUTH.LOGIN.001;Passed;AUTH-1;0.50;N/A;dev;2027-01-04
+AUTH.LOGIN.002;Failed;AUTH-1;0.70;Timeout waiting for token;dev;2027-01-04
+AUTH.LOGIN.003;Blocked;AUTH-2;;Upstream service unavailable;-;2027-01-04
+AUTH.LOGIN.002;Passed;AUTH-1;0.60;N/A;dev;2027-01-05
+AUTH.LOGIN.004;Failed;AUTH-2;1.10;Timeout waiting for token;uat;2027-01-05
+AUTH.LOGIN.005;Failed;AUTH-3;0.90;timeout waiting for token.;uat;2027-01-06
+AUTH.LOGIN.006;Passed;AUTH-3;0.80;-;uat;2027-01-06

@@ -1,0 +1,8 @@
+id,status,duration,date,error,environment
+T1,PASS,abc,2027-01-01,,qa
+T2,FAIL,-1,2027/01/01,,qa
+,PASS,1.0,2027-01-01,,qa
+T4,,1.0,2027-01-01,,qa
+,,,,,
+T6,FAIL,1.0,,n/a,qa
+T7,SKIPPED,0,2027-01-02,,qa

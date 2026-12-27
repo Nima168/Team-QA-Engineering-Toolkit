@@ -1,0 +1,19 @@
+{
+  "name": "team-qa",
+  "displayName": "Team QA Engineering Toolkit",
+  "version": "0.1.0",
+  "description": "Reusable QA workflows for turning requirements into traceable test cases and analysing test execution results, with shared evidence standards and safeguards that protect source inputs.",
+  "author": {
+    "name": "Team QA"
+  },
+  "license": "MIT",
+  "keywords": [
+    "qa",
+    "testing",
+    "test-design",
+    "test-cases",
+    "traceability",
+    "execution-analysis",
+    "test-reporting"
+  ]
+}

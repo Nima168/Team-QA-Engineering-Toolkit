@@ -1,0 +1,16 @@
+{
+  "name": "team-qa-toolkit",
+  "owner": {
+    "name": "Team QA"
+  },
+  "metadata": {
+    "description": "Claude Code plugins for traceable QA test design and test execution analysis."
+  },
+  "plugins": [
+    {
+      "name": "team-qa",
+      "source": "./team-qa-plugin",
+      "category": "testing"
+    }
+  ]
+}

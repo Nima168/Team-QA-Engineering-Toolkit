@@ -1,0 +1,8 @@
+# Store CSV files exactly as they are (no line-ending conversion).
+# The execution-analysis known-answer tests check the input file's SHA-256,
+# so its CRLF line endings must survive commit and checkout on every platform.
+*.csv -text
+
+# Shell scripts must keep LF line endings: bash cannot run a script with CRLF,
+# and the hook launcher (hooks/run_hook.sh) would then block every action.
+*.sh text eol=lf
