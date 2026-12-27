@@ -1,5 +1,7 @@
 # Team QA Plugin
 
+[![CI](https://github.com/Nima168/Team-QA-Engineering-Toolkit/actions/workflows/ci.yml/badge.svg)](https://github.com/Nima168/Team-QA-Engineering-Toolkit/actions/workflows/ci.yml)
+
 A Claude Code plugin with two QA workflows that share one set of evidence rules:
 
 1. **Requirements to test cases:** turn a requirements document into traceable test scenarios, test cases and a coverage report.
@@ -70,7 +72,7 @@ flowchart LR
 | Requirement | Notes |
 |---|---|
 | Claude Code | Tested with 2.1.358 |
-| Python 3 | The scripts are written for Python 3.8+ and use only the standard library. Their syntax is checked against 3.8, but they have only been **run** on 3.14.4. `python3` and `python` are both tried |
+| Python 3 | The scripts are written for Python 3.8+ and use only the standard library. Their syntax is checked against 3.8, but they have only been **run** on 3.14 (Windows, Linux and macOS). `python3` and `python` are both tried |
 | bash | The hooks start through `hooks/run_hook.sh`. On Windows this needs Git Bash |
 
 ## Installation
@@ -225,7 +227,18 @@ claude plugin validate ./team-qa-plugin  # plugin
 - H5 reported an outside change once, without repeating it.
 - The marketplace was added **from a local folder and from GitHub**, and the plugin installed at local scope each time. In both cases the installed copy loaded the commands and hooks and ran a command's Phase 1. With the GitHub install, the copy that ran was the one in Claude Code's plugin cache. The plugin was then uninstalled.
 
-`claude plugin validate` passes for both the marketplace and the plugin.
+`claude plugin validate --strict` passes for both the marketplace and the plugin.
+
+### Continuous integration
+
+GitHub Actions runs [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) on every push to `main` and on every pull request:
+
+| Job | Runs on | What it checks |
+|---|---|---|
+| Tests | Windows, Linux, macOS (Python 3.14) | `python -m unittest discover -s tests -v`: all six test files |
+| Plugin and marketplace validation | Linux (Claude Code 2.1.358) | `claude plugin validate --strict` on the plugin and on the marketplace. Warnings count as failures |
+
+The badge at the top of this page shows the result of the latest run.
 
 ## Limitations
 
@@ -233,7 +246,7 @@ claude plugin validate ./team-qa-plugin  # plugin
 - **The approval stop is an instruction to Claude, not a technical lock.** It is backed up by the agents' own rule to write only with an approved plan.
 - **Results from the agents vary between runs** (for example, the number of scenarios or findings). Figures from the metrics script don't vary.
 - **Supported inputs:** delimited text with a header row for results, and Markdown or plain text for requirements. JUnit XML, JSON and Excel are not supported.
-- **Platforms tested:** Windows 11 only. macOS and Linux haven't been tested.
+- **Platforms tested:** live Claude Code sessions on Windows 11 only. The automated tests also pass on Linux and macOS in CI, but live sessions there haven't been tested.
 - **MultiEdit** isn't available in Claude Code 2.1.358. The H1 matcher includes it in case a version has it.
 - **Don't run the agents with `claude --agent`:** the skills are loaded only when an agent runs as a subagent, which is how the commands use them.
 - H3 only checks reports written with Write or Edit, and its wording warnings can produce false positives. Paths outside the project root and MCP tools aren't checked by the hooks.

@@ -64,7 +64,7 @@
     <span class="badge impl">Implemented</span><span class="sub">built and present in the plugin</span>
   </div>
   <div class="legend">
-    <span class="badge auto">Automated test</span><span class="sub">checked by the unittest suite (re-run for this report: 160 of 160 pass, and the suite passes in CI on Windows, Linux and macOS)</span>
+    <span class="badge auto">Automated test</span><span class="sub">checked by the unittest suite (re-run for this report: 160 of 160 pass, and the suite passes in CI on Windows, Linux and macOS), or by the plugin and marketplace validators in CI</span>
   </div>
   <div class="legend">
     <span class="badge live">Live verification</span><span class="sub">observed in real Claude Code sessions run in scratch projects</span>
@@ -102,7 +102,7 @@
   <tr><td>Bash</td><td>The hook launcher, which picks a working Python interpreter</td></tr>
   <tr><td>Markdown</td><td>Skill and agent instructions, and all generated reports</td></tr>
   <tr><td>Python <code>unittest</code></td><td>The automated test suite</td></tr>
-  <tr><td>GitHub Actions</td><td>Continuous integration: runs the test suite on Windows, Linux and macOS for every push and pull request</td></tr>
+  <tr><td>GitHub Actions</td><td>Continuous integration: runs the test suite on Windows, Linux and macOS, and Claude Code's plugin and marketplace validators, for every push and pull request</td></tr>
 </table></div>
 
 <!-- ===================================================== 3 -->
@@ -173,7 +173,7 @@ use-case-2-execution-analysis/      reference example (not a plugin dependency)<
   <tr><th>Item</th><th>Detail</th></tr>
   <tr><td>Claude Code</td><td>Tested with version 2.1.358</td></tr>
   <tr><td>Python</td><td>Written for 3.8+, standard library only. Syntax checked against 3.8; run and tested on 3.14 (Windows locally; Windows, Linux and macOS in CI)</td></tr>
-  <tr><td>Continuous integration</td><td><code>.github/workflows/ci.yml</code> runs <code>python -m unittest discover -s tests -v</code> with Python 3.14 on Windows, Linux and macOS, on every push to <code>main</code>, on pull requests, and on demand. Read-only repository access, no dependencies installed, 10-minute limit</td></tr>
+  <tr><td>Continuous integration</td><td><code>.github/workflows/ci.yml</code> runs <code>python -m unittest discover -s tests -v</code> with Python 3.14 on Windows, Linux and macOS, on every push to <code>main</code>, on pull requests, and on demand. A separate Linux job installs Claude Code 2.1.358 and runs <code>claude plugin validate --strict</code> on the plugin and the marketplace; no API key or login is needed. Read-only repository access, 10-minute limit per job</td></tr>
   <tr><td>Bash</td><td>Needed by the hook launcher (Git Bash on Windows)</td></tr>
   <tr><td>Hook configuration</td><td><code>.claude/team-qa-hooks.json</code> in the project. <strong>The hooks are inactive without it.</strong></td></tr>
   <tr><td>Main settings</td><td><code>protected_paths</code>, <code>output_paths</code>, <code>block_test_commands</code> with <code>test_command_exceptions</code>, <code>allowed_scripts</code>, <code>report_checks</code></td></tr>
@@ -196,14 +196,16 @@ use-case-2-execution-analysis/      reference example (not a plugin dependency)<
 </table>
 <p class="sub">Plugin and marketplace validation both pass with no warnings.</p></div>
 
-<h3>Continuous integration <span class="badge auto">Passing on 3 operating systems</span></h3>
+<h3>Continuous integration <span class="badge auto">Tests on 3 operating systems, plus validation</span></h3>
 <div class="card wrap"><table>
-  <tr><th>Runner</th><th>Python</th><th>Result</th></tr>
-  <tr><td>Windows</td><td>3.14</td><td>160 of 160 pass</td></tr>
-  <tr><td>Linux (Ubuntu)</td><td>3.14</td><td>160 run, all pass; 1 Windows-only path test skipped</td></tr>
-  <tr><td>macOS</td><td>3.14</td><td>160 run, all pass; 1 Windows-only path test skipped</td></tr>
+  <tr><th>Job</th><th>Runs on</th><th>Result</th></tr>
+  <tr><td>Unit tests</td><td>Windows, Python 3.14</td><td>160 of 160 pass</td></tr>
+  <tr><td>Unit tests</td><td>Linux (Ubuntu), Python 3.14</td><td>160 run, all pass; 1 Windows-only path test skipped</td></tr>
+  <tr><td>Unit tests</td><td>macOS, Python 3.14</td><td>160 run, all pass; 1 Windows-only path test skipped</td></tr>
+  <tr><td>Plugin validation</td><td>Linux, Claude Code 2.1.358</td><td><code>claude plugin validate --strict ./team-qa-plugin</code> passes: manifest, agents, skills, hooks and commands</td></tr>
+  <tr><td>Marketplace validation</td><td>Linux, Claude Code 2.1.358</td><td><code>claude plugin validate --strict .</code> passes: marketplace configuration and plugin entry</td></tr>
 </table>
-<p class="sub">GitHub Actions runs the suite on every push to <code>main</code> and on every pull request. The three runners are independent, so one failure does not hide the others.</p></div>
+<p class="sub">GitHub Actions runs every job on each push to <code>main</code> and on each pull request. The jobs are independent, so one failure does not hide the others. Strict mode treats validator warnings as failures.</p></div>
 
 <h3>Live verification <span class="badge live">Claude Code sessions in scratch projects</span></h3>
 <div class="card wrap"><table>
@@ -258,7 +260,7 @@ claude plugin install team-qa@team-qa-toolkit
 <pre>python -m unittest discover -s tests       # expect: Ran 160 tests ... OK
 claude plugin validate .                   # marketplace: passes
 claude plugin validate ./team-qa-plugin    # plugin: passes, lists 5 hooks, 6 skills, 4 agents</pre>
-<p class="sub">On GitHub, the <strong>Actions</strong> tab shows the CI result for each push. Expect three green jobs: Windows, Linux and macOS.</p>
+<p class="sub">On GitHub, the <strong>Actions</strong> tab shows the CI result for each push. Expect four green jobs: tests on Windows, Linux and macOS, and plugin and marketplace validation. The README's CI badge shows the latest result.</p>
 <ol>
   <li>Run <code>/team-qa:analyze-execution</code> on a copy of a results file. Expect a plan and no new files.</li>
   <li>Reply with an approval. Expect four reports and a review, and an unchanged source file hash.</li>
@@ -283,12 +285,12 @@ claude plugin validate ./team-qa-plugin    # plugin: passes, lists 5 hooks, 6 sk
 <h2>12. Future Implementations</h2>
 <div class="card"><ul>
   <li>Run live Claude Code sessions on macOS and Linux, and test interactive sessions.</li>
-  <li>Add Python 3.8 to the CI matrix, and add plugin and marketplace validation as a CI step.</li>
+  <li>Add Python 3.8 to the CI test matrix.</li>
   <li>Document team setup through project settings, so collaborators get the marketplace automatically.</li>
   <li>Support more result formats, such as JUnit XML or JSON, through an export step that keeps the original file untouched.</li>
 </ul></div>
 
-<footer>Team QA Engineering Toolkit · Project Report · Evidence re-checked on 28 December 2026: 160 of 160 automated tests pass; CI passes on Windows, Linux and macOS; plugin and marketplace validation pass with no warnings.</footer>
+<footer>Team QA Engineering Toolkit · Project Report · Evidence re-checked on 28 December 2026: 160 of 160 automated tests pass; CI tests pass on Windows, Linux and macOS; plugin and marketplace validation pass in strict mode, locally and in CI.</footer>
 </main>
 </body>
 </html>
