@@ -128,7 +128,7 @@
   <tr><td>Input protection (H1, H2)</td><td>Denies writes, and shell commands that could change files, on configured paths. Blocks test runs. Fails closed on invalid configuration</td><td><span class="badge auto">Automated</span> <span class="badge live">Live</span></td></tr>
   <tr><td>Report check (H3)</td><td>After a report is saved, sends a list of problems to fix without claiming it blocked the write</td><td><span class="badge auto">Automated</span> <span class="badge live">Live</span></td></tr>
   <tr><td>Integrity check (H4, H5)</td><td>Records hashes at session start. Reports each new change to a protected file once, and never asks for a restore</td><td><span class="badge auto">Automated</span> <span class="badge live">Live</span></td></tr>
-  <tr><td>Local marketplace</td><td>Installable with <code>team-qa@team-qa-toolkit</code></td><td><span class="badge auto">Automated (7)</span> <span class="badge live">Live</span></td></tr>
+  <tr><td>Marketplace</td><td>Installable from GitHub or from a local clone with <code>team-qa@team-qa-toolkit</code></td><td><span class="badge auto">Automated (7)</span> <span class="badge live">Live</span></td></tr>
 </table></div>
 
 <!-- ===================================================== 5 -->
@@ -201,7 +201,7 @@ use-case-2-execution-analysis/      reference example (not a plugin dependency)<
   <tr><td>Full workflows after approval</td><td>Execution analysis: 4 reports, independent recount agreed, review found no High issues. Test design: 3 files (37 scenarios and 39 test cases in that run), ID and count script found 0 errors, review found no High issues. Source hashes unchanged</td></tr>
   <tr><td>Read-only review</td><td><code>review-reports</code> returned findings and changed no files</td></tr>
   <tr><td>Hooks in real sessions</td><td>Writes and <code>rm</code> on protected files denied, including inside a subagent. A test command was denied. Report feedback arrived without a blocking label, and the write succeeded. An outside change was reported once and not repeated</td></tr>
-  <tr><td>Marketplace install</td><td>Marketplace added and plugin installed at local scope. The installed copy ran the commands and hooks, then was uninstalled. Global user settings unchanged</td></tr>
+  <tr><td>Marketplace install</td><td>Added from a local folder and from GitHub; plugin installed at local scope each time, then uninstalled. Both installed copies loaded the commands and hooks and ran a command's Phase 1. For the GitHub install, the copy in Claude Code's plugin cache was used, and its H1 and H2 scripts denied a protected write and <code>rm</code> when given the same input as a tool call. Global user settings unchanged</td></tr>
 </table>
 <p class="sub">Counts that come from the agents (scenarios, test cases, findings) are examples from one run and vary between runs.</p></div>
 
@@ -226,8 +226,8 @@ use-case-2-execution-analysis/      reference example (not a plugin dependency)<
 <!-- ===================================================== 10 -->
 <h2>10. How to Run the Project</h2>
 <div class="card">
-<pre># add the local marketplace and install the plugin
-claude plugin marketplace add "&lt;repository folder&gt;"
+<pre># add the marketplace from GitHub (or from a local clone) and install the plugin
+claude plugin marketplace add Nima168/Team-QA-Engineering-Toolkit
 claude plugin install team-qa@team-qa-toolkit
 
 # optional: enable the hooks by adding .claude/team-qa-hooks.json to your project
@@ -236,6 +236,7 @@ claude plugin install team-qa@team-qa-toolkit
 /team-qa:generate-tests requirements.md output
 /team-qa:analyze-execution results.csv output
 /team-qa:review-reports output results.csv</pre>
+<p class="sub">Source: <a href="https://github.com/Nima168/Team-QA-Engineering-Toolkit">github.com/Nima168/Team-QA-Engineering-Toolkit</a></p>
 <p class="sub">Each writing command shows a plan and waits. Reply with an explicit approval, including any decisions it asks for, to continue.</p>
 </div>
 
@@ -260,7 +261,7 @@ claude plugin validate ./team-qa-plugin    # plugin: passes, lists 5 hooks, 6 sk
   <tr><td><span class="badge none">Approval stop</span></td><td>An instruction to Claude rather than a technical lock. It's backed up by the agents' own rule to write only with an approved plan</td></tr>
   <tr><td><span class="badge none">Variable results</span></td><td>Agent output varies between runs. Script figures don't</td></tr>
   <tr><td><span class="badge none">Inputs</span></td><td>Delimited text with a header row for results, and Markdown or plain text for requirements. JUnit XML, JSON and Excel are not supported</td></tr>
-  <tr><td><span class="badge none">Not verified</span></td><td>macOS and Linux; installing from a git repository; running on Python 3.8; interactive (non-<code>-p</code>) sessions</td></tr>
+  <tr><td><span class="badge none">Not verified</span></td><td>macOS and Linux; running on Python 3.8; updating an installed copy; interactive (non-<code>-p</code>) sessions</td></tr>
   <tr><td><span class="badge none">Platform</span></td><td>MultiEdit doesn't exist in the tested Claude Code version. Agents get their skills only when run as subagents, not with <code>claude --agent</code></td></tr>
   <tr><td><span class="badge none">Hook coverage</span></td><td>Paths outside the project root and MCP tools aren't checked. The report check only sees Write and Edit, and its wording warnings can give false positives</td></tr>
 </table></div>
@@ -269,7 +270,7 @@ claude plugin validate ./team-qa-plugin    # plugin: passes, lists 5 hooks, 6 sk
 <h2>12. Future Implementations</h2>
 <div class="card"><ul>
   <li>Test on macOS and Linux, on Python 3.8, and in interactive sessions.</li>
-  <li>Test installing the marketplace from a git repository, and document team setup through project settings.</li>
+  <li>Document team setup through project settings, so collaborators get the marketplace automatically.</li>
   <li>Support more result formats, such as JUnit XML or JSON, through an export step that keeps the original file untouched.</li>
 </ul></div>
 

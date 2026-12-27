@@ -75,11 +75,14 @@ flowchart LR
 
 ## Installation
 
-The repository is a local Claude Code marketplace named `team-qa-toolkit`, defined in `.claude-plugin/marketplace.json`.
+The repository is a Claude Code marketplace named `team-qa-toolkit`, defined in `.claude-plugin/marketplace.json`. Source code: [github.com/Nima168/Team-QA-Engineering-Toolkit](https://github.com/Nima168/Team-QA-Engineering-Toolkit).
 
 ```bash
-# 1. Add the marketplace (path to the repository root)
-claude plugin marketplace add "/path/to/Team QA Engineering Toolkit"
+# 1. Add the marketplace from GitHub
+claude plugin marketplace add Nima168/Team-QA-Engineering-Toolkit
+
+#    ...or from a local clone (path to the repository root)
+claude plugin marketplace add "/path/to/Team-QA-Engineering-Toolkit"
 
 # 2. Install the plugin (scope: user by default; or --scope project / --scope local)
 claude plugin install team-qa@team-qa-toolkit
@@ -87,6 +90,8 @@ claude plugin install team-qa@team-qa-toolkit
 # 3. Check
 claude plugin list
 ```
+
+Inside a Claude Code session, the equivalent commands are `/plugin marketplace add Nima168/Team-QA-Engineering-Toolkit` and `/plugin install team-qa@team-qa-toolkit`.
 
 To uninstall:
 
@@ -97,7 +102,8 @@ claude plugin marketplace remove team-qa-toolkit
 
 For development, you can load the plugin without installing it: `claude --plugin-dir ./team-qa-plugin`.
 
-A plugin installed from a local marketplace is loaded directly from this folder. Changes take effect when the next session starts.
+- **Installed from GitHub:** Claude Code copies the plugin into its plugin cache. To get a newer version, use Claude Code's standard update commands: `claude plugin marketplace update team-qa-toolkit`, then `claude plugin update team-qa@team-qa-toolkit`. Updating hasn't been tested with this plugin.
+- **Installed from a local clone:** the plugin is loaded directly from the `team-qa-plugin` folder. Changes take effect when the next session starts.
 
 ## Configuration
 
@@ -217,7 +223,7 @@ claude plugin validate ./team-qa-plugin  # plugin
 - H1 and H2 denied writes to protected files, both in the main conversation and inside a subagent.
 - H3 reported problems without blocking the write.
 - H5 reported an outside change once, without repeating it.
-- The marketplace was added, the plugin installed at local scope, and the installed copy ran the commands and hooks. It was then uninstalled.
+- The marketplace was added **from a local folder and from GitHub**, and the plugin installed at local scope each time. In both cases the installed copy loaded the commands and hooks and ran a command's Phase 1. With the GitHub install, the copy that ran was the one in Claude Code's plugin cache. The plugin was then uninstalled.
 
 `claude plugin validate` passes for both the marketplace and the plugin.
 
@@ -228,7 +234,6 @@ claude plugin validate ./team-qa-plugin  # plugin
 - **Results from the agents vary between runs** (for example, the number of scenarios or findings). Figures from the metrics script don't vary.
 - **Supported inputs:** delimited text with a header row for results, and Markdown or plain text for requirements. JUnit XML, JSON and Excel are not supported.
 - **Platforms tested:** Windows 11 only. macOS and Linux haven't been tested.
-- **Installing from a git repository hasn't been tested.** Only the local-folder marketplace has. The plugin doesn't use files outside its folder.
 - **MultiEdit** isn't available in Claude Code 2.1.358. The H1 matcher includes it in case a version has it.
 - **Don't run the agents with `claude --agent`:** the skills are loaded only when an agent runs as a subagent, which is how the commands use them.
 - H3 only checks reports written with Write or Edit, and its wording warnings can produce false positives. Paths outside the project root and MCP tools aren't checked by the hooks.
